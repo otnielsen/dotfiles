@@ -11,7 +11,7 @@
     mesa-demos
     nerd-fonts.fira-code
     noto-fonts-color-emoji
-    nvtopPackages.amd
+    nvtop
     tmux
     typst
     umu-launcher
