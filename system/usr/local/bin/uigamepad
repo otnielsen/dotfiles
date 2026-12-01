@@ -1,16 +1,8 @@
 #!/usr/bin/env python3
-
-
-import errno
-import re
 import sys
 from pathlib import Path
 
 import libevdev
-import pyudev
-
-EVENT_RE = re.compile(r'event\d+')
-INPUT_RE = re.compile(r'input\d+')
 
 
 def build_device():
@@ -49,71 +41,20 @@ def build_device():
     return device.create_uinput_device()
 
 
-def device_matches(device) -> bool:
-    if not (device.action != 'remove' and EVENT_RE.fullmatch(device.sys_name)):
-        return False
-
-    for ancestor in device.ancestors:
-        if not (
-            ancestor.subsystem == 'input'
-            and INPUT_RE.fullmatch(ancestor.sys_name)
-        ):
-            continue
-
-        ATTRS = ancestor.attributes
-
-        try:
-            if (
-                ATTRS.asstring('id/product') == '0268'
-                and ATTRS.asstring('id/vendor') == '054c'
-                and ATTRS.asstring('name') == 'Sony PLAYSTATION(R)3 Controller'
-            ):
-                return True
-        except KeyError:
-            continue
-
-    return False
-
-
-def main() -> str | None:
-    context = pyudev.Context()
-    monitor = pyudev.Monitor.from_netlink(context)
-    monitor.filter_by('input')
-
-    devnode = None
-    for device in context.list_devices(subsystem='input'):
-        if device_matches(device):
-            devnode = device.device_node
-            break
+def main(args) -> str | None:
+    devnode = args[1]
+    if not Path(devnode).is_char_device():
+        return f'{devnode}: not a character device'
 
     uinput = build_device()
 
-    while True:
-        if devnode is None:
-            for device in iter(monitor.poll, None):
-                if device_matches(device):
-                    devnode = device.device_node
-                    break
+    with open(devnode, 'rb') as fd:
+        device = libevdev.Device(fd)
+        device.grab()
 
-            if devnode is None:
-                return
-
-        if not Path(devnode).is_char_device():
-            return f'{devnode}: not a character device'
-
-        with open(devnode, 'rb') as fd:
-            device = libevdev.Device(fd)
-            device.grab()
-
-            try:
-                for event in device.events():
-                    uinput.send_events([event])
-            except OSError as e:
-                if e.errno != errno.ENODEV:
-                    raise
-            finally:
-                devnode = None
+        for event in device.events():
+            uinput.send_events([event])
 
 
 if __name__ == '__main__':
-    sys.exit(main())
+    sys.exit(main(sys.argv))

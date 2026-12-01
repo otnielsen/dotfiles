@@ -1,2 +1,0 @@
-# DualShock 4 disable led
-ACTION=="add", KERNEL=="input[0-9]*:global", SUBSYSTEM=="leds", KERNELS=="*054C:09CC*", SUBSYSTEMS=="hid", DRIVERS=="playstation", ATTR{brightness}="0"
