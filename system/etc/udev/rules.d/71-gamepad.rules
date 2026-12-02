@@ -1,4 +1,5 @@
-# DualShock 4 disable led
-ACTION=="add", KERNEL=="input[0-9]*:global", SUBSYSTEM=="leds", KERNELS=="*054C:09CC*", SUBSYSTEMS=="hid", DRIVERS=="playstation", ATTR{brightness}="0"
+ACTION=="add", SUBSYSTEM=="leds", SUBSYSTEMS=="hid", DRIVERS=="sony", ATTRS{id/product}=="0268", ATTRS{id/vendor}=="054c", ATTR{brightness}="0"
+ACTION=="add", SUBSYSTEM=="leds", SUBSYSTEMS=="hid", DRIVERS=="playstation", ATTRS{id/product}=="09cc", ATTRS{id/vendor}=="054c", ATTR{brightness}="0"
+ACTION=="add", SUBSYSTEM=="leds", SUBSYSTEMS=="hid", DRIVERS=="wiimote", ATTRS{id/product}=="0330", ATTRS{id/vendor}=="057e", ATTR{brightness}="0"
 
 ACTION=="add", SUBSYSTEM=="input", KERNEL=="event*", ENV{ID_INPUT_JOYSTICK}=="?*", DEVPATH!="/devices/virtual/input/*", TAG+="systemd", ENV{SYSTEMD_WANTS}+="uigamepad@$kernel.service", TAG-="uaccess"
