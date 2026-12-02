@@ -5,7 +5,7 @@ from pathlib import Path
 import libevdev
 
 
-def build_device():
+def build_device(real_device):
     device = libevdev.Device()
 
     device.name = 'Virtual 360 pad'
@@ -13,7 +13,6 @@ def build_device():
         'vendor': 0x045E,
         'product': 0x028E,
     }
-
     device.enable(libevdev.EV_KEY.BTN_SOUTH)
     device.enable(libevdev.EV_KEY.BTN_EAST)
     device.enable(libevdev.EV_KEY.BTN_NORTH)
@@ -27,18 +26,55 @@ def build_device():
     device.enable(libevdev.EV_KEY.BTN_MODE)
     device.enable(libevdev.EV_KEY.BTN_THUMBL)
     device.enable(libevdev.EV_KEY.BTN_THUMBR)
-    device.enable(libevdev.EV_KEY.BTN_DPAD_UP)
-    device.enable(libevdev.EV_KEY.BTN_DPAD_DOWN)
-    device.enable(libevdev.EV_KEY.BTN_DPAD_LEFT)
-    device.enable(libevdev.EV_KEY.BTN_DPAD_RIGHT)
 
-    abs = libevdev.InputAbsInfo(0, 255)
-    device.enable(libevdev.EV_ABS.ABS_X, abs)
-    device.enable(libevdev.EV_ABS.ABS_Y, abs)
-    device.enable(libevdev.EV_ABS.ABS_RX, abs)
-    device.enable(libevdev.EV_ABS.ABS_RY, abs)
+    device.enable(libevdev.EV_ABS.ABS_HAT0Y, libevdev.InputAbsInfo(-1, 1))
+    device.enable(libevdev.EV_ABS.ABS_HAT0X, libevdev.InputAbsInfo(-1, 1))
+
+    device.enable(
+        libevdev.EV_ABS.ABS_X,
+        real_device.absinfo[libevdev.EV_ABS.ABS_X],
+    )
+    device.enable(
+        libevdev.EV_ABS.ABS_Y,
+        real_device.absinfo[libevdev.EV_ABS.ABS_Y],
+    )
+    device.enable(
+        libevdev.EV_ABS.ABS_RX,
+        real_device.absinfo[libevdev.EV_ABS.ABS_RX],
+    )
+    device.enable(
+        libevdev.EV_ABS.ABS_RY,
+        real_device.absinfo[libevdev.EV_ABS.ABS_RY],
+    )
 
     return device.create_uinput_device()
+
+
+def map_event(event):
+    if event.type != libevdev.EV_KEY:
+        return event
+
+    if event.code == libevdev.EV_KEY.BTN_DPAD_UP:
+        return libevdev.InputEvent(
+            libevdev.EV_ABS.ABS_HAT0Y, 0 if event.value == 0 else -1
+        )
+
+    if event.code == libevdev.EV_KEY.BTN_DPAD_DOWN:
+        return libevdev.InputEvent(
+            libevdev.EV_ABS.ABS_HAT0Y, 0 if event.value == 0 else 1
+        )
+
+    if event.code == libevdev.EV_KEY.BTN_DPAD_LEFT:
+        return libevdev.InputEvent(
+            libevdev.EV_ABS.ABS_HAT0X, 0 if event.value == 0 else -1
+        )
+
+    if event.code == libevdev.EV_KEY.BTN_DPAD_RIGHT:
+        return libevdev.InputEvent(
+            libevdev.EV_ABS.ABS_HAT0X, 0 if event.value == 0 else 1
+        )
+
+    return event
 
 
 def main(args) -> str | None:
@@ -46,14 +82,21 @@ def main(args) -> str | None:
     if not Path(devnode).is_char_device():
         return f'{devnode}: not a character device'
 
-    uinput = build_device()
-
     with open(devnode, 'rb') as fd:
         device = libevdev.Device(fd)
         device.grab()
 
+        uinput = build_device(device)
+        batch = []
+
         for event in device.events():
-            uinput.send_events([event])
+            batch.append(map_event(event))
+            if (
+                event.type == libevdev.EV_SYN
+                and event.code == libevdev.EV_SYN.SYN_REPORT
+            ):
+                uinput.send_events(batch)
+                batch.clear()
 
 
 if __name__ == '__main__':

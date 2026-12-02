@@ -32,9 +32,7 @@ export SQLITE_HISTORY=$XDG_STATE_HOME/sqlite_history
 export NPM_CONFIG_USERCONFIG=$XDG_CONFIG_HOME/npm/npmrc
 export INPUTRC=$XDG_CONFIG_HOME/readline/inputrc
 
-# Make uinput virtual xbox 360 controller use dualshock 3 mappings in sdl
-# applications, so square and triangle (x and y) aren't swapped
-export SDL_GAMECONTROLLERCONFIG='0000c5085e0400008e02000000000000,Xbox 360 Controller,a:b0,b:b1,x:b3,y:b2,back:b8,guide:b10,start:b9,leftstick:b11,rightstick:b12,leftshoulder:b4,rightshoulder:b5,dpup:b13,dpdown:b14,dpleft:b15,dpright:b16,leftx:a0,lefty:a1,rightx:a2,righty:a3,lefttrigger:b6,righttrigger:b7,platform:Linux,'
+export SDL_GAMECONTROLLERCONFIG='0000c5085e0400008e02000000000000,Xbox 360 Controller,a:b0,b:b1,x:b3,y:b2,back:b8,guide:b10,start:b9,leftstick:b11,rightstick:b12,leftshoulder:b4,rightshoulder:b5,dpup:h0.1,dpdown:h0.4,dpleft:h0.8,dpright:h0.2,leftx:a0,lefty:a1,rightx:a2,righty:a3,lefttrigger:b6,righttrigger:b7,platform:Linux,'
 
 # shellcheck source=/dev/null
 [ -f ~/.bashrc ] && source ~/.bashrc
