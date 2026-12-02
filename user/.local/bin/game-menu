@@ -73,6 +73,7 @@ exec systemd-run --user \
     --setenv=PROTONPATH=GE-Proton \
     --setenv=PROTON_ENABLE_WAYLAND=1 \
     --setenv=PROTON_OPTISCALER_CONFIG='Upscalers.Dx12Upscaler=fsr31;Menu.FpsOverlayType=1;Menu.DisableSplash=true;Plugins.LoadAsiPlugins=true' \
+    --setenv=PROTON_USE_OPTISCALER=1 \
     --setenv=PROTON_USE_WOW64=1 \
     --setenv=WINE_FULLSCREEN_INTEGER_SCALING=1 \
     --property=EnvironmentFile="-$env_file" \
@@ -84,6 +85,7 @@ exec systemd-run --user \
     --disable-mnt \
     --dns="$dns" \
     --env=DXVK_CONFIG_FILE="$dxvk_conf" \
+    --env=DXVK_SHADER_CACHE_PATH="$(dirname "$path")" \
     --env=TZ="$tz" \
     --env=WINEPREFIX="$prefix" \
     --env=XDG_CACHE_HOME="$home/cache" \
