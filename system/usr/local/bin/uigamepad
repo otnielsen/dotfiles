@@ -87,16 +87,9 @@ def main(args) -> str | None:
         device.grab()
 
         uinput = build_device(device)
-        batch = []
 
         for event in device.events():
-            batch.append(map_event(event))
-            if (
-                event.type == libevdev.EV_SYN
-                and event.code == libevdev.EV_SYN.SYN_REPORT
-            ):
-                uinput.send_events(batch)
-                batch.clear()
+            uinput.send_events([map_event(event)])
 
 
 if __name__ == '__main__':
