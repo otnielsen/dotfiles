@@ -7,5 +7,6 @@
     ./mpv.nix
     ./packages.nix
     ./yt-dlp.nix
+    ./zathura.nix
   ];
 }
